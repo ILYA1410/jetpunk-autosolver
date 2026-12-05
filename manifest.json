@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "JetPunk Auto Quiz",
+  "version": "0.39",
+  "description": "Play quizzes from the current JetPunk feed, catalogue or badge.",
+  "permissions": ["tabs", "scripting", "storage"],
+  "host_permissions": ["https://www.jetpunk.com/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html"}
+}

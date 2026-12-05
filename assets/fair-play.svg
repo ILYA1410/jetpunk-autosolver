@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 96" role="img" aria-labelledby="title">
+  <title id="title">Автоматическое прохождение квизов — читинг</title>
+  <rect x="2" y="2" width="936" height="92" rx="14" fill="#fff1f2" stroke="#be123c" stroke-width="4"/>
+  <circle cx="49" cy="48" r="24" fill="#be123c"/>
+  <path d="M49 34v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="49" cy="59" r="2.5" fill="#fff"/>
+  <text x="91" y="58" fill="#9f1239" font-family="Arial, sans-serif" font-size="29" font-weight="700">Автоматическое прохождение квизов — читинг</text>
+</svg>
