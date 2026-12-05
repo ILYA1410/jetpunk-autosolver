@@ -5,7 +5,7 @@ An experimental Chrome extension (Manifest V3) that automatically solves support
 ![Using an autosolver on live quizzes is cheating](assets/fair-play.svg)
 
 > [!CAUTION]
-> Do not use this extension for scored attempts, records, or achievements on the live site. JetPunk can exclude results from global statistics and reserves the right to restrict account access. Other consequences are possible. [JetPunk changelog](https://www.jetpunk.com/info/jetpunk-change-log) · [JetPunk Terms of Service](https://www.jetpunk.com/terms-of-service)
+> JetPunk can exclude results from global statistics and reserves the right to restrict account access. Other consequences are possible. [JetPunk changelog](https://www.jetpunk.com/info/jetpunk-change-log) · [JetPunk Terms of Service](https://www.jetpunk.com/terms-of-service)
 
 ## Example result
 
