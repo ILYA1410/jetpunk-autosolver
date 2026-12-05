@@ -1,42 +1,42 @@
 # JetPunk Autosolver
 
-Экспериментальное расширение Chrome (Manifest V3), которое автоматически решает поддерживаемые квизы [JetPunk](https://www.jetpunk.com/). Оно читает ответы из публичной статистики квиза и воспроизводит действия в интерфейсе: вводит текст или выбирает элементы на странице. Текущая версия — **0.39**.
+An experimental Chrome extension (Manifest V3) that automatically solves supported [JetPunk](https://www.jetpunk.com/) quizzes. It reads answers from public quiz statistics and uses the page controls to enter text or select answers. Current version: **0.39**.
 
-![Автоматическое прохождение квизов — читинг](assets/fair-play.svg)
+![Using an autosolver on live quizzes is cheating](assets/fair-play.svg)
 
 > [!CAUTION]
-> Не используйте расширение для зачётного прохождения, рекордов или получения достижений на живом сайте. JetPunk исключает замеченные в читинге результаты из общей статистики. Сайт также оставляет за собой право ограничить доступ к аккаунту. Возможны и другие непредвиденные последствия. [Журнал изменений JetPunk](https://www.jetpunk.com/info/jetpunk-change-log) · [Условия JetPunk](https://www.jetpunk.com/terms-of-service)
+> Do not use this extension for scored attempts, records, or achievements on the live site. JetPunk can exclude results from global statistics and reserves the right to restrict account access. Other consequences are possible. [JetPunk changelog](https://www.jetpunk.com/info/jetpunk-change-log) · [JetPunk Terms of Service](https://www.jetpunk.com/terms-of-service)
 
-## Пример результата
+## Example result
 
-![Снимок профиля JetPunk с уровнями на девяти языках и значками](assets/jetpunk-result.jpg)
+![JetPunk profile screenshot showing levels in nine languages and badges](assets/jetpunk-result.jpg)
 
-Скриншот предоставлен вместе с проектом. На нём видны уровни по языкам и значки в профиле. Это пример результата, который видит пользователь. Скриншот не подтверждает, что все показанные баллы и значки заработаны расширением или что результаты учтены в общем зачёте.
+This screenshot was supplied with the project. It shows the profile's language levels and badges. Whether the extension produced those scores or JetPunk counted them in global statistics is unverified.
 
-## Возможности
+## Features
 
-- Поддерживаются все девять языков, на которых JetPunk начисляет баллы за **Featured Quizzes**: английский, польский, французский, испанский, финский, немецкий, нидерландский, итальянский и португальский. [Система баллов JetPunk](https://www.jetpunk.com/explain-points)
-- Расширение распознаёт текстовые квизы, изображения, карты, варианты ответа, плитки и другие форматы. Квиз может быть пропущен, если в публичной статистике нет подходящих ответов или разметка страницы изменилась.
-- Очередь может брать задания с главной страницы выбранного языка, из открытого каталога или со страницы конкретного значка. Для демонстрации сценария со сложным достижением удобно взять одну страницу значка и ограничить проверку её заданиями в локальной тестовой среде.
-- Кнопки **Остановить**, **Статистика** и **Очистить историю** управляют очередью и журналом. Журнал и история хранятся локально в Chrome. Разрешение на доступ к сайтам ограничено доменом `www.jetpunk.com`.
+- Covers all nine languages in which JetPunk awards points for **Featured Quizzes**: Dutch, English, Finnish, French, German, Italian, Polish, Portuguese, and Spanish. [JetPunk points system](https://www.jetpunk.com/explain-points)
+- Handles text, picture, map, multiple-choice, and tile quizzes, among other formats. The extension may skip a quiz if the public statistics lack usable answers or the page layout has changed.
+- Can build a queue from a language's front page, a featured catalogue, or a specific badge page. Use a single badge fixture to test how the extension handles a difficult achievement's quiz requirements in the local test suite.
+- Use **Stop**, **Statistics**, and **Clear history** to manage the queue and its logs. Chrome stores the logs and history locally. The extension's host permission is limited to `www.jetpunk.com`.
 
-## Установка в Chrome
+## Install in Chrome
 
-1. Нажмите **Code → Download ZIP** на GitHub и распакуйте архив. В корне распакованной папки должен быть `manifest.json`. Если используете Git, достаточно клонировать репозиторий.
-2. Откройте в Chrome адрес `chrome://extensions` и включите **Режим разработчика** (**Developer mode**).
-3. Нажмите **Загрузить распакованное расширение** (**Load unpacked**) и выберите папку с `manifest.json`. В списке появится **JetPunk Auto Quiz**.
+1. On GitHub, select **Code → Download ZIP** and extract the archive. You can also clone the repository.
+2. Enter `chrome://extensions` in Chrome's address bar and turn on **Developer mode**.
+3. Select **Load unpacked** and choose the extracted folder that contains `manifest.json`. Chrome will display **JetPunk Auto Quiz** in the extensions list.
 
-![Страница расширений Chrome с переключателем Developer mode и кнопкой Load unpacked](assets/chrome-load-unpacked.png)
+![Chrome Extensions page showing Developer mode and Load unpacked](assets/chrome-load-unpacked.png)
 
-4. В меню с иконкой пазла нажмите кнопку закрепления рядом с **JetPunk Auto Quiz**, чтобы открыть всплывающее меню с панели инструментов. После обновления исходников нажмите **Обновить** на карточке расширения.
+4. Open Chrome's **Extensions** menu and pin **JetPunk Auto Quiz** to the toolbar. After updating the source files, select **Reload** on the extension's card.
 
-![Меню расширений Chrome с кнопкой закрепления рядом с примером расширения](assets/chrome-pin-extension.png)
+![Chrome Extensions menu showing the pin button beside an example extension](assets/chrome-pin-extension.png)
 
-На иллюстрациях показан пример **Hello Extensions** из документации [Chrome for Developers](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world). Иллюстрации Google воспроизведены целиком по [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The screenshots show Google's **Hello Extensions** example. They are reproduced unchanged from [Chrome for Developers](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Локальная проверка
+## Test locally
 
-В репозитории есть тест на Playwright. Он загружает распакованное расширение в Chromium и подменяет страницы JetPunk локальными фикстурами. Так можно проверить работу алгоритма и разные форматы квизов без отправки ответов на сайт.
+The Playwright test loads the unpacked extension in Chromium and intercepts JetPunk requests with local fixtures. It exercises the solver across quiz formats without submitting answers to the live site.
 
 ```sh
 npm install --no-save --package-lock=false playwright

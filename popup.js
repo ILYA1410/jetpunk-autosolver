@@ -4,9 +4,9 @@ document.getElementById("version").textContent = "JetPunk Auto Quiz v" + chrome.
 async function send(type) {
   try {
     const response = await chrome.runtime.sendMessage({ type });
-    status.textContent = response?.text || "Расширение не ответило.";
+    status.textContent = response?.text || "The extension did not respond.";
   } catch (error) {
-    status.textContent = "Ошибка: " + error.message;
+    status.textContent = "Error: " + error.message;
   }
 }
 
@@ -15,7 +15,7 @@ document.getElementById("stop").onclick = () => send("STOP");
 document.getElementById("stats").onclick = () => send("STATS");
 
 document.getElementById("clear").onclick = async () => {
-  if (confirm("Очистить историю и статистику?")) {
+  if (confirm("Clear history and statistics?")) {
     await send("CLEAR");
   }
 };

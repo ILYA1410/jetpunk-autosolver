@@ -334,7 +334,7 @@ test("v39 follows the dated feed, an open Featured catalogue or the selected bad
       assert.fail("Timed out. " + JSON.stringify(await read()));
     };
     const press = async id => popup.evaluate(id => document.getElementById(id).click(), id);
-    const completedRuns = async () => (await read()).logs?.filter(log => log.includes("Очередь квизов завершена")).length;
+    const completedRuns = async () => (await read()).logs?.filter(log => log.includes("Quiz queue completed")).length;
     await quiz.goto(origin + "/");
     await quiz.bringToFront();
     await press("start");
@@ -360,7 +360,7 @@ test("v39 follows the dated feed, an open Featured catalogue or the selected bad
     assert.equal((await worker.evaluate(() => chrome.tabs.query({}))).some(tab => tab.id === existingTabs[0].id), true);
     await quiz.waitForURL(origin + "/page/2");
     await press("stats");
-    await popup.waitForFunction(() => document.getElementById("status").textContent.includes("Подтверждено 5/5: 20"));
+    await popup.waitForFunction(() => document.getElementById("status").textContent.includes("Confirmed 5/5: 20"));
     assert.equal(await quiz.evaluate(() => sessionStorage.getItem("mismatched")), null);
     assert.equal(await quiz.evaluate(() => sessionStorage.getItem("wrong-input")), null);
 
@@ -408,7 +408,7 @@ test("v39 follows the dated feed, an open Featured catalogue or the selected bad
     await quiz.goto(origin + "/de/featured");
     await quiz.bringToFront();
     await press("start");
-    await until(async () => (await read()).logs?.some(log => log.includes("страницу проверки браузера")));
+    await until(async () => (await read()).logs?.some(log => log.includes("browser verification page")));
     assert.equal(quiz.url(), origin + "/de/featured");
 
     for (const [language, routePrefix] of Object.entries(localeRoutes)) {

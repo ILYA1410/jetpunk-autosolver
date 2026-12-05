@@ -14,7 +14,7 @@ function ownPath(url) {
 }
 
 function ensureRunning(run) {
-  if (run.stopped) throw new Error("Остановлено");
+  if (run.stopped) throw new Error("Stopped");
 }
 
 async function log(message) {
@@ -39,7 +39,7 @@ async function targetTab(run) {
   const tab = await chrome.tabs.get(run.tabId);
   if (ownPath(tab.pendingUrl || tab.url) !== run.currentPath) {
     run.detached = true;
-    throw new Error("Исходная вкладка перешла на другую страницу");
+    throw new Error("The original tab navigated to another page");
   }
   return tab;
 }
@@ -74,9 +74,9 @@ async function load(run, path) {
       const observed = ownPath(tab.pendingUrl || tab.url);
       if (observed !== path && observed !== current) {
         run.detached = true;
-        throw new Error("Переадресация или переход на другую страницу");
+        throw new Error("The tab redirected or navigated to another page");
       }
-      if (Date.now() >= deadline) throw new Error("Таймаут загрузки " + path);
+      if (Date.now() >= deadline) throw new Error("Timed out loading " + path);
       await wait(150);
     }
   }
@@ -88,7 +88,7 @@ async function load(run, path) {
   });
   if (challenge) {
     run.detached = true;
-    throw new Error("JetPunk открыл страницу проверки браузера");
+    throw new Error("JetPunk opened a browser verification page");
   }
   await script(tabId, { files: ["page.js"] });
 }
@@ -126,7 +126,7 @@ async function verifySavedPoints(run, path) {
 
 async function solveQuiz(run, path, required) {
   const { tabId } = run;
-  run.stage = "Открываю квиз";
+  run.stage = "Opening quiz";
   await load(run, path);
   const first = await readUntil(run, "inspect", [], page =>
     (required === null && page?.alreadyFive) || (page?.ready && page.format !== "unknown"));
@@ -134,12 +134,12 @@ async function solveQuiz(run, path, required) {
   if (required === null && !first.featured) return { status: "skipped", reason: "quiz_not_featured" };
   if (required === null && first.alreadyFive) return { status: "done", reason: "already_five", format: first.format, sitePoints: 5 };
 
-  run.stage = "Читаю статистику ответов";
+  run.stage = "Reading answer statistics";
   await load(run, first.statsPath);
   const data = await readUntil(run, "readStats", [first.format, first.answerHeaders], data => data?.rows.length);
   if (!data) return { status: "skipped", reason: "public_answer_stats_missing", format: first.format };
 
-  run.stage = "Прохожу квиз · " + first.format;
+  run.stage = "Solving quiz · " + first.format;
   await load(run, path);
   const page = await readUntil(run, "inspect", [], page => page?.ready && page.format === first.format);
   if (!page) return { status: "skipped", reason: "quiz_controls_missing", format: first.format };
@@ -150,7 +150,7 @@ async function solveQuiz(run, path, required) {
   const outcome = await readUntil(run, "result", [], Boolean, 200_000);
   if (!outcome) await action(tabId, "stop");
   if (required === null && outcome?.answerScore && outcome.sitePoints == null) {
-    run.stage = "Проверяю сохранённые баллы";
+    run.stage = "Checking saved points";
     if (await verifySavedPoints(run, path)) {
       return { ...outcome, status: "done", reason: "confirmed_after_reload", sitePoints: 5, format: page.format };
     }
@@ -163,7 +163,7 @@ async function runQueue(run) {
   const visited = new Set();
   const pages = new Set();
   try {
-    await log("Запуск v" + VERSION + " во вкладке " + tabId);
+    await log("Starting v" + VERSION + " in tab " + tabId);
     await load(run, run.currentPath);
     const initial = await action(tabId, "catalogue");
     run.cataloguePath = initial?.kind ? run.currentPath : await action(tabId, "homePath");
@@ -174,8 +174,8 @@ async function runQueue(run) {
       pages.add(path);
       await load(run, path);
       const page = await readUntil(run, "catalogue", [], page => page?.ready);
-      if (!page) throw new Error("Список квизов не загрузился: " + path);
-      await log(path + " · квизов: " + page.links.length);
+      if (!page) throw new Error("Could not load the quiz list: " + path);
+      await log(path + " · quizzes: " + page.links.length);
 
       for (const url of page.links) {
         ensureRunning(run);
@@ -206,9 +206,9 @@ async function runQueue(run) {
       if (!page.next) break;
       run.cataloguePath = page.next;
     }
-    await log("Очередь квизов завершена");
+    await log("Quiz queue completed");
   } catch (error) {
-    await log(run.stopped ? "Остановлено" : "Очередь остановлена: " + error.message);
+    await log(run.stopped ? "Stopped" : "Queue stopped: " + error.message);
   } finally {
     try {
       const tab = await chrome.tabs.get(tabId);
@@ -219,7 +219,7 @@ async function runQueue(run) {
         }
       }
     } catch (error) {
-      if (!run.stopped) await log("Исходная вкладка недоступна: " + error.message);
+      if (!run.stopped) await log("Original tab unavailable: " + error.message);
     } finally {
       runState = null;
     }
@@ -227,15 +227,15 @@ async function runQueue(run) {
 }
 
 async function start() {
-  if (runState) return "Очередь уже работает.";
+  if (runState) return "The queue is already running.";
   const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
   const path = ownPath(active?.url);
-  if (!active?.id || !path) return "Откройте JetPunk и запустите расширение в этой вкладке.";
-  if (runState) return "Очередь уже работает.";
+  if (!active?.id || !path) return "Open JetPunk and start the extension in that tab.";
+  if (runState) return "The queue is already running.";
   const run = { tabId: active.id, currentPath: path, stopped: false, detached: false };
   runState = run;
   runQueue(run).catch(error => console.error(error));
-  return "Запущено v" + VERSION + ".";
+  return "Started v" + VERSION + ".";
 }
 
 async function stats() {
@@ -244,14 +244,14 @@ async function stats() {
   for (const status of Object.values(history)) {
     if (Object.hasOwn(totals, status)) totals[status]++;
   }
-  const state = runState?.stopped ? "Останавливается" : runState ? "Работает" : "Остановлено";
-  const current = runState?.quizPath ? "\nКвиз: " + runState.quizPath + "\n" + runState.stage : "";
+  const state = runState?.stopped ? "Stopping" : runState ? "Running" : "Stopped";
+  const current = runState?.quizPath ? "\nQuiz: " + runState.quizPath + "\n" + runState.stage : "";
   return [
-    "Версия: " + VERSION + " · " + state + current,
-    "Подтверждено 5/5: " + totals.done,
-    "100%, баллы не показаны: " + totals.unconfirmed,
-    "Ошибки: " + totals.failed,
-    "Пропуски: " + totals.skipped,
+    "Version: " + VERSION + " · " + state + current,
+    "Confirmed 5/5: " + totals.done,
+    "100%, points not shown: " + totals.unconfirmed,
+    "Failed: " + totals.failed,
+    "Skipped: " + totals.skipped,
     "",
     ...logs.slice(-25)
   ].join("\n");
@@ -266,21 +266,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     START: start,
     STATS: stats,
     STOP: async () => {
-      if (!runState) return "Очередь уже остановлена.";
+      if (!runState) return "The queue is already stopped.";
       runState.stopped = true;
       await action(runState.tabId, "stop").catch(() => {});
-      return "Остановка запрошена.";
+      return "Stop requested.";
     },
     CLEAR: async () => {
-      if (runState) return "Сначала остановите очередь.";
+      if (runState) return "Stop the queue first.";
       await chrome.storage.local.remove([HISTORY_KEY, "processed", "failed", "skipped", "logs"]);
-      return "История и статистика очищены.";
+      return "History and statistics cleared.";
     }
   };
   if (!Object.hasOwn(commands, message?.type)) return false;
   commands[message.type]().then(
     text => sendResponse({ text }),
-    error => sendResponse({ text: "Ошибка: " + error.message })
+    error => sendResponse({ text: "Error: " + error.message })
   );
   return true;
 });
